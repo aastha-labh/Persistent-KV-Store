@@ -77,3 +77,13 @@ class LRUCache:
         self._add_to_front(new_node)
         self.map[key] = new_node
         return evicted_key
+
+    def delete(self, key):
+        """Remove a key. Returns True if it existed, False if not."""
+        node = self.map.get(key)
+        if node is None:
+            return False
+        self._remove(node)       # unlink from the list
+        del self.map[key]        # AND remove from the map (keep them in sync!)
+        return True
+    

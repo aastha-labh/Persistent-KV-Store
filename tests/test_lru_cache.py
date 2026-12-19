@@ -131,3 +131,18 @@ def test_random_operations_match_simple_model():
 
         assert cache._keys() == order                     # same order as the model
         check_invariant(cache)
+
+def test_delete_existing_key():
+    c = LRUCache(3)
+    c.put("A", 1)
+    c.put("B", 2)
+    assert c.delete("A") is True
+    assert c.get("A") is None
+    assert len(c) == 1
+    assert c._keys() == ["B"]
+    check_invariant(c)
+
+
+def test_delete_missing_key_returns_false():
+    c = LRUCache(3)
+    assert c.delete("nope") is False
