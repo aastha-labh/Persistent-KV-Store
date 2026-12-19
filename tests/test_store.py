@@ -119,3 +119,35 @@ def test_lazy_expiry_removes_from_cache_and_expires():
     assert s.get("a") is None
     assert len(s) == 0
     assert "a" not in s.expires
+
+def test_purge_removes_expired_keys_nobody_read():
+    s, clock = make_store()
+    s.set("a", "1")
+    s.set("b", "2")
+    s.expire("a", 5)
+    s.expire("b", 5)
+    clock.advance(10)
+    assert len(s) == 2                 # lazy expiry never ran: both still in memory
+    assert s.purge_expired() == 2
+    assert len(s) == 0
+    assert s.expires == {}
+
+
+def test_purge_keeps_live_keys():
+    s, clock = make_store()
+    s.set("old", "1")
+    s.set("new", "2")
+    s.set("forever", "3")              # no TTL at all
+    s.expire("old", 5)
+    s.expire("new", 100)
+    clock.advance(10)
+    assert s.purge_expired() == 1
+    assert s.get("old") is None
+    assert s.get("new") == "2"
+    assert s.get("forever") == "3"
+
+
+def test_purge_with_nothing_to_remove():
+    s, _ = make_store()
+    s.set("a", "1")
+    assert s.purge_expired() == 0   

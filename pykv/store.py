@@ -57,5 +57,14 @@ class Store:
             return -1
         return deadline - self.clock()
 
+    def purge_expired(self):
+        """Active expiry: remove every expired key. Returns how many were removed."""
+        now = self.clock()
+        dead = [key for key, deadline in self.expires.items() if deadline <= now]
+        for key in dead:
+            self.cache.delete(key)
+            del self.expires[key]
+        return len(dead)
+
     def __len__(self):
         return len(self.cache)    # may include expired keys nobody has touched yet
