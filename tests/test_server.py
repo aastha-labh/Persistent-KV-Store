@@ -1,5 +1,6 @@
 import threading
 import pytest
+import time
 from pykv.store import Store
 from pykv.server import KVServer
 from pykv.client import Client
@@ -63,3 +64,22 @@ def test_many_clients_at_the_same_time(server):
         for n in range(8):
             for i in range(50):
                 assert c.command(f"GET w{n}-{i}") == f"VALUE {i}"
+
+def test_background_thread_purges_expired_keys():
+    now = [1000.0]
+    store = Store(capacity=10, clock=lambda: now[0])
+    srv = KVServer(store, port=0, purge_interval=0.05)
+    srv.start()
+    try:
+        with Client(port=srv.port) as c:
+            c.command("SET a 1")
+            c.command("EXPIRE a 5")
+            assert len(store) == 1
+            now[0] += 10                      # the key is now expired, but nobody reads it
+            for _ in range(60):               # wait up to ~3 seconds for the cleaner
+                if len(store) == 0:
+                    break
+                time.sleep(0.05)
+            assert len(store) == 0            # removed by the background thread
+    finally:
+        srv.stop()

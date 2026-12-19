@@ -27,3 +27,29 @@ class Client:
 
     def __exit__(self, *exc_info):
         self.close()
+
+    
+
+def main():
+    """Interactive prompt: type commands, see replies. Type 'quit' to leave."""
+    import argparse
+    parser = argparse.ArgumentParser(description="PyKV interactive client")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=6399)
+    args = parser.parse_args()
+
+    with Client(args.host, args.port) as c:
+        print(f"connected to {args.host}:{args.port}  (type 'quit' to exit)")
+        while True:
+            try:
+                line = input("pykv> ").strip()
+            except EOFError:
+                break
+            if line.lower() in ("quit", "exit"):
+                break
+            if line:
+                print(c.command(line))
+
+
+if __name__ == "__main__":
+    main()
