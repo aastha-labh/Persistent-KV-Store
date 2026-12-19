@@ -95,3 +95,12 @@ class LRUCache:
         self._remove(victim)
         del self.map[victim.key]
         return victim.key    
+
+    def items_oldest_first(self):
+        """(key, value) pairs from least recent to most recent. Does NOT change the order."""
+        result = []
+        node = self.tail.prev
+        while node is not self.head:
+            result.append((node.key, node.value))
+            node = node.prev
+        return result

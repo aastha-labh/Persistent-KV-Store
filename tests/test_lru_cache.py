@@ -159,3 +159,11 @@ def test_pop_lru_removes_oldest():
 
 def test_pop_lru_on_empty_returns_none():
     assert LRUCache(3).pop_lru() is None
+
+def test_items_oldest_first_does_not_change_order():
+    c = LRUCache(3)
+    c.put("A", 1)
+    c.put("B", 2)
+    c.put("C", 3)
+    assert c.items_oldest_first() == [("A", 1), ("B", 2), ("C", 3)]
+    assert c._keys() == ["C", "B", "A"]
