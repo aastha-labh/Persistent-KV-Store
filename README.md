@@ -1,4 +1,4 @@
-# PyKV: a persistent key-value store in Python
+# Persistent-KV-Store: a persistent key-value store in Python
 
 A small Redis-like database written from scratch in Python (standard library only, plus `pytest` and `matplotlib` for tests and charts).
 
