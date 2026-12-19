@@ -146,3 +146,16 @@ def test_delete_existing_key():
 def test_delete_missing_key_returns_false():
     c = LRUCache(3)
     assert c.delete("nope") is False
+
+def test_pop_lru_removes_oldest():
+    c = LRUCache(3)
+    c.put("A", 1)
+    c.put("B", 2)
+    c.put("C", 3)
+    assert c.pop_lru() == "A"
+    assert c._keys() == ["C", "B"]
+    check_invariant(c)
+
+
+def test_pop_lru_on_empty_returns_none():
+    assert LRUCache(3).pop_lru() is None

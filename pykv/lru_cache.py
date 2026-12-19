@@ -86,4 +86,12 @@ class LRUCache:
         self._remove(node)       # unlink from the list
         del self.map[key]        # AND remove from the map (keep them in sync!)
         return True
-    
+
+    def pop_lru(self):
+        """Remove and return the least recently used key (None if empty)."""
+        if not self.map:
+            return None
+        victim = self.tail.prev
+        self._remove(victim)
+        del self.map[victim.key]
+        return victim.key    

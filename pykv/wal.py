@@ -1,11 +1,20 @@
 import json
 import os
 
+def _truncate_torn_tail(path):
+    """If the file doesn't end with a newline, cut it back to the last complete line."""
+    if not os.path.exists(path):
+        return
+    with open(path, "rb+") as f:
+        data = f.read()
+        if data and not data.endswith(b"\n"):
+            f.truncate(data.rfind(b"\n") + 1)   # rfind gives -1 if no newline: cut to 0
 
 class WAL:
     """Write-ahead log: append-only file, one JSON record per line."""
 
     def __init__(self, path, fsync=True):
+        _truncate_torn_tail(path)
         self.path = path
         self.fsync = fsync
         self.file = open(path, "a", encoding="utf-8", newline="\n")   # "a" = append, never overwrite

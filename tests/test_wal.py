@@ -48,3 +48,14 @@ def test_values_with_spaces_and_unicode(tmp_path):
     wal.append({"op": "SET", "key": "k", "value": "hello  big world नमस्ते"})
     wal.close()
     assert WAL.read_all(path)[0]["value"] == "hello  big world नमस्ते"
+
+def test_appending_after_torn_tail_keeps_log_readable(tmp_path):
+    path = tmp_path / "wal.log"
+    path.write_text('{"op": "DEL", "key": "a"}\n{"op": "SET", "ke')
+    wal = WAL(str(path))
+    wal.append({"op": "DEL", "key": "b"})
+    wal.close()
+    assert WAL.read_all(str(path)) == [
+        {"op": "DEL", "key": "a"},
+        {"op": "DEL", "key": "b"},
+    ]
